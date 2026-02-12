@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Devices • Myzone Caribbean</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@200,400,500,600,700&f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      /* Palette - Platinum & Concrete (Matches Index) */
+      --platinum: #EAEAEA;
+      --concrete: #D4D4D4;
+      --ink: #080808;
+      --myzone-red: #D92D20;
+      
+      /* Spacing & Type */
+      --font-display: 'Clash Display', sans-serif;
+      --font-body: 'Satoshi', sans-serif;
+    }
+
+    body {
+      background-color: var(--platinum);
+      color: var(--ink);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, h5 { font-family: var(--font-display); }
+
+    /* --- Premium Background (Studio Spotlight - Fixed) --- */
+    .studio-bg {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      z-index: -1; pointer-events: none;
+      background: radial-gradient(circle at 50% 0%, #FFFFFF 0%, #E6E6E6 100%);
+    }
+    
+    /* Subtle Grain Texture */
+    .noise-overlay {
+      position: fixed; inset: 0; pointer-events: none; z-index: -1; opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* --- Navigation (Matches Index EXACTLY) --- */
+    .nav-glass {
+      background: rgba(234, 234, 234, 0.85); /* Platinum Tint */
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    /* --- The "Regional Identity Chip" --- */
+    .region-chip {
+      display: flex; height: 24px; border-radius: 4px; overflow: hidden;
+      transform: skewX(-15deg); border: 1px solid rgba(0,0,0,0.1);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .region-shard { width: 12px; height: 100%; transition: width 0.3s ease; }
+    .region-chip:hover .region-shard { width: 18px; }
+
+    /* Nation Gradients - STRICT ORDER: TT, GY, JA, BB */
+    .shard-tt { background: linear-gradient(135deg, #CE1126 40%, #FFFFFF 40%, #FFFFFF 45%, #000000 45%); }
+    .shard-gy { background: linear-gradient(135deg, #009E49 0%, #FCD116 50%, #CE1126 100%); }
+    .shard-ja { background: linear-gradient(135deg, #009B3A 0%, #FED100 50%, #000000 100%); }
+    .shard-bb { background: linear-gradient(135deg, #00267F 33%, #FFC726 33%, #FFC726 66%, #00267F 66%); }
+
+    /* --- Product Cards --- */
+    .product-panel {
+      background: #F9F9F9;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.8);
+      box-shadow: 
+        0 10px 30px -10px rgba(0,0,0,0.05),
+        inset 0 0 0 1px rgba(255,255,255,0.5);
+      transition: transform 0.1s; /* For 3D tilt */
+    }
+
+    /* --- Tech Specs Table --- */
+    .spec-row {
+      display: grid; grid-template-columns: 1fr 1fr;
+      padding: 1.5rem 0; border-bottom: 1px solid rgba(0,0,0,0.1);
+      transition: background 0.2s;
+    }
+    .spec-row:hover { background: rgba(0,0,0,0.02); padding-left: 1rem; padding-right: 1rem; margin: 0 -1rem; border-radius: 8px; border-bottom-color: transparent; }
+
+    /* --- Buttons (Matches Index EXACTLY) --- */
+    .btn-primary {
+      background: var(--ink); color: white;
+      padding: 1.25rem 2.5rem; /* Industrial Padding */
+      border-radius: 6px;
+      font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.8rem;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-primary:hover { background: var(--myzone-red); transform: translateY(-2px); }
+
+    .btn-ghost {
+      border: 1px solid rgba(0,0,0,0.1); color: var(--ink);
+      padding: 1.25rem 2.5rem; border-radius: 6px;
+      font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+    .btn-ghost:hover { background: white; border-color: black; }
+
+  </style>
+</head>
+<body class="selection:bg-red-500 selection:text-white">
+
+  <div class="studio-bg"></div>
+  <div class="noise-overlay"></div>
+
+  <nav class="fixed top-0 w-full z-50 nav-glass" id="navbar">
+    <div class="max-w-[1500px] mx-auto px-6 h-24 flex items-center justify-between">
+      
+      <div class="flex items-center gap-4">
+        <a href="index.html" class="flex items-center group">
+          <img src="assets/logo.png" alt="Myzone Logo" class="h-10 md:h-12 w-auto object-contain">
+        </a>
+
+        <div class="h-8 w-[1px] bg-gray-300 mx-1"></div>
+
+        <div class="flex items-center gap-2 group cursor-default">
+          <div class="region-chip">
+            <div class="region-shard shard-tt" title="Trinidad & Tobago"></div>
+            <div class="region-shard shard-gy" title="Guyana"></div>
+            <div class="region-shard shard-ja" title="Jamaica"></div>
+            <div class="region-shard shard-bb" title="Barbados"></div>
+          </div>
+          <span class="text-xs font-bold uppercase tracking-widest text-gray-500 group-hover:text-black transition-colors hidden sm:block">Caribbean</span>
+        </div>
+      </div>
+
+      <div class="hidden md:flex items-center gap-10 text-sm font-bold uppercase tracking-widest text-gray-500">
+        <a href="plans.html" class="hover:text-black transition-colors">Devices</a>
+        <a href="about.html" class="hover:text-black transition-colors">Tech</a>
+        <a href="testimonials.html" class="hover:text-black transition-colors">Stories</a>
+        <a href="contact.html" class="hover:text-black transition-colors">Contact</a>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <a href="login.html" class="hidden md:block text-xs font-bold uppercase tracking-widest text-gray-500 hover:text-black transition-colors">Login</a>
+        
+        <a href="cart.html" class="relative group">
+          <i data-lucide="shopping-cart" class="w-5 h-5 text-black"></i> 
+          <span class="absolute -top-1.5 -right-1.5 w-3 h-3 bg-[#D92D20] rounded-full border border-white flex items-center justify-center text-[8px] font-bold text-white">2</span>
+        </a>
+
+        <a href="plans.html" class="btn-primary !px-6 !py-3">
+          Shop
+        </a>
+        <button id="mobile-menu-btn" class="md:hidden text-black scale-125"><i data-lucide="menu"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="pt-32 pb-20 px-6">
+    <div class="max-w-[1500px] mx-auto">
+
+      <header class="mb-20 grid grid-cols-1 md:grid-cols-2 gap-10 items-end">
+        <div>
+          <div class="flex items-center gap-2 mb-4 fade-in">
+             <div class="h-[1px] w-8 bg-[#D92D20]"></div>
+             <span class="text-xs font-bold uppercase tracking-widest text-[#D92D20]">The Lineup</span>
+          </div>
+          <h1 class="text-6xl md:text-8xl font-bold tracking-tighter text-black leading-[0.9] fade-in">
+            EQUIP<br><span class="text-gray-400">YOURSELF.</span>
+          </h1>
+        </div>
+        <p class="text-lg text-gray-600 font-medium max-w-sm pb-2 fade-in">
+          Choose the tool that fits your movement. All devices connect to the same global Myzone ecosystem.
+        </p>
+      </header>
+
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-32 fade-in">
+        
+        <div class="lg:col-span-8 product-panel h-[650px] relative group cursor-crosshair perspective-container" id="switch-card">
+           <div class="absolute top-10 left-10 z-20">
+             <span class="bg-[#D92D20] text-white px-3 py-1 text-xs font-bold uppercase rounded">Flagship</span>
+           </div>
+           
+           <div class="absolute inset-0 flex items-center justify-center p-12">
+             <img src="assets/mzswitch.jpg" 
+                  class="w-[90%] h-full object-contain mix-blend-multiply opacity-95 transition-transform duration-500 group-hover:scale-105" 
+                  alt="MZ-Switch Heart Rate Monitor">
+           </div>
+
+           <div class="absolute bottom-10 left-10 z-20">
+             <h2 class="text-6xl font-bold text-black mb-2 tracking-tight">MZ-Switch</h2>
+             <p class="text-gray-600 font-medium text-lg">Wrist. Arm. Chest. Interchangeable.</p>
+           </div>
+        </div>
+
+        <div class="lg:col-span-4 flex flex-col gap-6 h-[650px]">
+          
+          <div class="product-panel p-10 flex-1 flex flex-col justify-center">
+             <div class="text-sm font-bold uppercase tracking-widest text-gray-400 mb-2">Price</div>
+             <div class="text-6xl font-display font-bold text-black mb-8">$129.99</div>
+             
+             <button class="btn-primary w-full mb-6 text-center">Add to Cart</button>
+             <p class="text-xs text-center text-gray-500 mb-8">Ships to TT, GY, JA, BB within 3 days.</p>
+
+             <div class="text-sm text-gray-600 leading-relaxed font-medium">
+               The world's first interchangeable exercise tracker for the gym, outdoors or in water. Monitor your heart rate on your chest, arm or wrist. Three times the motivation.
+             </div>
+          </div>
+          
+          <div class="product-panel p-10 bg-black text-white h-[240px] flex flex-col justify-center">
+            <i data-lucide="award" class="w-8 h-8 text-yellow-400 mb-4"></i>
+            <h3 class="text-xl font-bold mb-2">Why this model?</h3>
+            <p class="text-sm text-gray-400 leading-relaxed">
+              If you swim, box, or hate chest straps, this is for you. It switches modes automatically based on where you wear it.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-32 fade-in">
+        
+        <div class="lg:col-span-8 product-panel h-[650px] relative group cursor-crosshair perspective-container" id="mz3-card">
+           <div class="absolute top-10 left-10 z-20">
+             <span class="bg-gray-200 text-black px-3 py-1 text-xs font-bold uppercase rounded">The Classic</span>
+           </div>
+           
+           <div class="absolute inset-0 flex items-center justify-center p-16">
+             <img src="assets/mz3.jpg" 
+                  class="w-[80%] h-full object-contain mix-blend-multiply opacity-95 transition-transform duration-500 group-hover:scale-105" 
+                  alt="MZ-3 Heart Rate Monitor">
+           </div>
+
+           <div class="absolute bottom-10 left-10 z-20">
+             <h2 class="text-6xl font-bold text-black mb-2 tracking-tight">MZ-3</h2>
+             <p class="text-gray-600 font-medium text-lg">The gold standard of accuracy.</p>
+           </div>
+        </div>
+
+        <div class="lg:col-span-4 flex flex-col gap-6 h-[650px]">
+          
+          <div class="product-panel p-10 flex-1 flex flex-col justify-center">
+             <div class="text-sm font-bold uppercase tracking-widest text-gray-400 mb-2">Price</div>
+             <div class="text-6xl font-display font-bold text-black mb-8">$109.99</div>
+             
+             <button class="btn-ghost w-full mb-6 border-black hover:bg-black hover:text-white">Add to Cart</button>
+             <p class="text-xs text-center text-gray-500 mb-8">Ships to TT, GY, JA, BB within 3 days.</p>
+
+             <div class="text-sm text-gray-600 leading-relaxed font-medium">
+               Exercise tracker and heart rate monitor with built-in memory and unrivaled versatility. Belt up, collect MEPs and go for your goals.
+             </div>
+          </div>
+          
+          <div class="product-panel p-10 bg-white border border-gray-200 h-[240px] flex flex-col justify-center">
+            <i data-lucide="dumbbell" class="w-8 h-8 text-black mb-4"></i>
+            <h3 class="text-xl font-bold mb-2 text-black">Why this model?</h3>
+            <p class="text-sm text-gray-500 leading-relaxed">
+              The gym standard. Perfect if you strictly train in the gym, do HIIT, and prefer the absolute reliability of a chest strap without swimming features.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="max-w-4xl mx-auto fade-in">
+        <div class="flex items-center gap-4 mb-10">
+          <i data-lucide="cpu" class="w-6 h-6 text-black"></i>
+          <h2 class="text-3xl font-bold uppercase tracking-wide">Data Sheet</h2>
+        </div>
+
+        <div class="space-y-1 text-sm font-medium text-gray-800">
+          <div class="spec-row">
+            <div class="text-gray-500 uppercase tracking-wider text-xs font-bold pt-1">Accuracy</div>
+            <div>99.4% (Equivalent to medical EKG)</div>
+          </div>
+          <div class="spec-row">
+            <div class="text-gray-500 uppercase tracking-wider text-xs font-bold pt-1">Connection</div>
+            <div>Bluetooth 4.0, ANT+, Analog (Gym Equipment)</div>
+          </div>
+          <div class="spec-row">
+            <div class="text-gray-500 uppercase tracking-wider text-xs font-bold pt-1">Storage</div>
+            <div>16 Hours of internal workout memory</div>
+          </div>
+          <div class="spec-row">
+            <div class="text-gray-500 uppercase tracking-wider text-xs font-bold pt-1">Water Resistance</div>
+            <div class="flex items-center gap-4">
+               <div><span class="font-bold">Switch:</span> 5 ATM (50m)</div>
+               <div class="w-[1px] h-3 bg-gray-300"></div>
+               <div><span class="font-bold">MZ-3:</span> 1 ATM (Splash proof)</div>
+            </div>
+          </div>
+          <div class="spec-row">
+            <div class="text-gray-500 uppercase tracking-wider text-xs font-bold pt-1">Compatibility</div>
+            <div>iOS, Android, Apple Watch, Garmin, Strava</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="fixed bottom-6 left-6 right-6 md:hidden z-40">
+      <button class="w-full bg-[#D92D20] text-white py-4 rounded-xl font-bold uppercase shadow-2xl flex justify-between px-6">
+        <span>Buy Switch</span>
+        <span>$129.99</span>
+      </button>
+    </div>
+  </main>
+
+  <footer class="bg-white border-t border-gray-200 pt-20 pb-12">
+    <div class="max-w-[1500px] mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12 mb-20">
+      
+      <div class="col-span-1 md:col-span-2">
+         <img src="assets/logo.png" alt="Logo" class="h-10 mb-6 object-contain">
+         <p class="text-gray-500 max-w-sm font-medium">
+           The only heart rate monitor that rewards effort over ability. Proudly distributed in the Caribbean.
+         </p>
+      </div>
+
+      <div>
+        <span class="text-black font-bold block mb-6 uppercase tracking-widest text-xs">Product</span>
+        <ul class="space-y-4 text-sm text-gray-500 font-medium">
+          <li><a href="plans.html" class="hover:text-black transition">MZ-Switch</a></li>
+          <li><a href="plans.html" class="hover:text-black transition">MZ-3</a></li>
+          <li><a href="plans.html" class="hover:text-black transition">Accessories</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <span class="text-black font-bold block mb-6 uppercase tracking-widest text-xs">Support</span>
+        <ul class="space-y-4 text-sm text-gray-500 font-medium">
+          <li><a href="contact.html" class="hover:text-black transition">Contact Us</a></li>
+          <li><a href="#" class="hover:text-black transition">Shipping to Islands</a></li>
+          <li><a href="#" class="hover:text-black transition">Returns</a></li>
+        </ul>
+      </div>
+
+    </div>
+    <div class="max-w-[1500px] mx-auto px-6 border-t border-gray-100 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-gray-400 font-medium uppercase tracking-wide">
+      <p>&copy; 2025 Myzone Caribbean.</p>
+      <div class="flex gap-6 mt-4 md:mt-0">
+        <a href="#" class="hover:text-black">Privacy</a>
+        <a href="#" class="hover:text-black">Terms</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    // 1. Initialize Lenis (Smooth Scroll)
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: 'vertical',
+      gestureDirection: 'vertical',
+      smoothWheel: true,
+    });
+
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    // 2. Register GSAP Plugins
+    gsap.registerPlugin(ScrollTrigger);
+
+    // 3. Staggered Fade In
+    gsap.utils.toArray('.fade-in').forEach((el, i) => {
+      gsap.fromTo(el, 
+        { y: 60, opacity: 0 },
+        { y: 0, opacity: 1, duration: 1.4, delay: i * 0.1, ease: "power4.out" }
+      );
+    });
+
+    // 4. 3D Tilt Effect on Product Cards
+    const cards = [document.getElementById('switch-card'), document.getElementById('mz3-card')];
+    
+    cards.forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        
+        // Calculate rotation
+        const rotateX = ((y - centerY) / centerY) * -3; 
+        const rotateY = ((x - centerX) / centerX) * 3;
+
+        gsap.to(card, {
+          duration: 0.5,
+          rotateX: rotateX,
+          rotateY: rotateY,
+          transformPerspective: 1000,
+          ease: "power2.out"
+        });
+      });
+
+      card.addEventListener('mouseleave', () => {
+        gsap.to(card, {
+          duration: 0.5,
+          rotateX: 0,
+          rotateY: 0,
+          ease: "power2.out"
+        });
+      });
+    });
+
+    // Mobile Menu Placeholder
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    menuBtn.addEventListener('click', () => {
+      window.location.href = 'plans.html'; 
+    });
+  </script>
+
+<link rel="stylesheet" href="css/chat.css">
+<div id="gdf-chat-container"></div>
+<script src="js/chat.js"></script>
+
+</body>
+</html>

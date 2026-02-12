@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Account • MyZone</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap');
+    
+    body { 
+      background: #F5F5F7; 
+      color: #1D1D1F; 
+      font-family: 'Geist', sans-serif; 
+    }
+
+    .auth-card { 
+      background: white; 
+      border-radius: 1.5rem; 
+      box-shadow: 0 20px 40px -10px rgba(0,0,0,0.05); 
+      width: 100%; 
+      max-width: 480px; 
+      padding: 3rem; 
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Input Styling */
+    label { 
+      display: block; 
+      font-size: 0.75rem; 
+      font-weight: 600; 
+      text-transform: uppercase; 
+      letter-spacing: 0.05em; 
+      color: #86868B; 
+      margin-bottom: 0.5rem; 
+    }
+    
+    input, select { 
+      width: 100%; 
+      padding: 12px 16px; 
+      border-radius: 12px; 
+      border: 1px solid #E5E5EA; 
+      background: #FAFAFA; 
+      font-size: 1rem;
+      transition: all 0.2s ease; 
+      color: #1D1D1F;
+    }
+    
+    input:focus, select:focus { 
+      background: white; 
+      border-color: #0071E3; 
+      outline: none; 
+      box-shadow: 0 0 0 4px rgba(0,113,227,0.1); 
+    }
+
+    /* Button Styling */
+    .btn-primary { 
+      width: 100%; 
+      padding: 14px; 
+      border-radius: 999px; 
+      background: #1D1D1F; 
+      color: white; 
+      font-weight: 600; 
+      transition: transform 0.1s; 
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-ghost {
+      color: #86868B;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .btn-ghost:hover { color: #1D1D1F; }
+
+    /* Step Animation */
+    .step-container {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .step-hidden {
+      display: none;
+      opacity: 0;
+      transform: translateX(20px);
+    }
+    .step-active {
+      display: block;
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Loader */
+    .loader-overlay {
+      position: absolute; inset: 0;
+      background: rgba(255,255,255,0.9);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 50;
+      opacity: 0; pointer-events: none; transition: 0.3s;
+    }
+    .loader-overlay.active { opacity: 1; pointer-events: auto; }
+    
+    .spinner {
+      width: 24px; height: 24px;
+      border: 3px solid rgba(0,0,0,0.1);
+      border-top-color: #0071E3;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-6">
+
+  <div class="mb-8 text-center">
+    <a href="index.html" class="text-3xl font-bold tracking-tighter">My<span class="text-red-600">Z</span>one</a>
+  </div>
+
+  <div class="auth-card">
+    <div class="loader-overlay" id="loader">
+      <div class="spinner"></div>
+    </div>
+
+    <div class="flex justify-center gap-2 mb-8">
+      <div class="w-2 h-2 rounded-full bg-black transition-colors" id="dot1"></div>
+      <div class="w-2 h-2 rounded-full bg-gray-300 transition-colors" id="dot2"></div>
+    </div>
+
+    <form id="registerForm">
+      
+      <div id="step1" class="step-container step-active space-y-5">
+        <h1 class="text-2xl font-bold text-center mb-6">Let's get started.</h1>
+        
+        <div>
+          <label>Full Name</label>
+          <input id="name" type="text" placeholder="Jane Doe" required>
+        </div>
+        
+        <div>
+          <label>Email Address</label>
+          <input id="email" type="email" placeholder="name@example.com" required>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label>Password</label>
+            <input id="password" type="password" required>
+          </div>
+          <div>
+            <label>Confirm</label>
+            <input id="confirm" type="password" required>
+          </div>
+        </div>
+
+        <div class="pt-4">
+          <button type="button" id="toStep2" class="btn-primary">Continue</button>
+        </div>
+      </div>
+
+      <div id="step2" class="step-container step-hidden space-y-5">
+        <h1 class="text-2xl font-bold text-center mb-6">Tell us about you.</h1>
+        
+        <div>
+          <label>Primary Goal</label>
+          <select id="goal" required>
+            <option value="" disabled selected>Select a goal...</option>
+            <option>General Fitness</option>
+            <option>Weight Loss</option>
+            <option>Cardio Conditioning</option>
+            <option>Strength & Hypertrophy</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label>Age</label>
+            <input id="age" type="number" min="13" placeholder="25">
+          </div>
+          <div>
+            <label>Phone (Optional)</label>
+            <input id="phone" type="tel" placeholder="555-0123">
+          </div>
+        </div>
+
+        <div class="pt-4 flex flex-col gap-3">
+          <button type="button" id="submitBtn" class="btn-primary">Create Account</button>
+          <button type="button" id="backToStep1" class="btn-ghost text-sm">Go Back</button>
+        </div>
+      </div>
+
+    </form>
+    
+    <div class="mt-8 text-center text-sm border-t border-gray-100 pt-6">
+      <span class="text-gray-500">Already have an ID?</span> 
+      <a href="login.html" class="text-[#0071E3] font-medium hover:underline ml-1">Sign in</a>
+    </div>
+  </div>
+
+  <footer class="mt-8 text-xs text-gray-400">
+    &copy; 2025 MyZone Inc. All rights reserved.
+  </footer>
+
+  <script>
+    // Elements
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const dot1 = document.getElementById('dot1');
+    const dot2 = document.getElementById('dot2');
+    const loader = document.getElementById('loader');
+
+    // Inputs
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const passInput = document.getElementById('password');
+    const confInput = document.getElementById('confirm');
+    const goalInput = document.getElementById('goal');
+    const ageInput = document.getElementById('age');
+    const phoneInput = document.getElementById('phone');
+
+    // Navigation Logic
+    document.getElementById('toStep2').addEventListener('click', () => {
+      // Basic Validation Step 1
+      if(!nameInput.value || !emailInput.value || !passInput.value) {
+        alert("Please fill in all fields.");
+        return;
+      }
+      if(passInput.value !== confInput.value) {
+        alert("Passwords do not match.");
+        return;
+      }
+
+      // Transition
+      step1.classList.remove('step-active');
+      step1.classList.add('step-hidden');
+      setTimeout(() => {
+        step1.style.display = 'none';
+        step2.style.display = 'block';
+        setTimeout(() => {
+          step2.classList.remove('step-hidden');
+          step2.classList.add('step-active');
+        }, 50);
+      }, 300);
+
+      // Dots
+      dot1.classList.replace('bg-black', 'bg-gray-300');
+      dot2.classList.replace('bg-gray-300', 'bg-black');
+    });
+
+    document.getElementById('backToStep1').addEventListener('click', () => {
+      step2.classList.remove('step-active');
+      step2.classList.add('step-hidden');
+      setTimeout(() => {
+        step2.style.display = 'none';
+        step1.style.display = 'block';
+        setTimeout(() => {
+          step1.classList.remove('step-hidden');
+          step1.classList.add('step-active');
+        }, 50);
+      }, 300);
+
+      dot2.classList.replace('bg-black', 'bg-gray-300');
+      dot1.classList.replace('bg-gray-300', 'bg-black');
+    });
+
+    // Submission Logic
+    document.getElementById('submitBtn').addEventListener('click', async () => {
+      if(!goalInput.value) {
+        alert("Please select a goal.");
+        return;
+      }
+
+      loader.classList.add('active');
+
+      const payload = {
+        name: nameInput.value,
+        email: emailInput.value.toLowerCase(),
+        password: passInput.value,
+        goal: goalInput.value,
+        age: ageInput.value,
+        phone: phoneInput.value
+      };
+
+      try {
+        const res = await fetch("https://n8n.srv1152156.hstgr.cloud/webhook/myzoneregister", {
+          method: "POST",
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        loader.classList.remove('active');
+
+        if(data.success) {
+          window.location.href = "login.html";
+        } else {
+          alert(data.message || "Registration failed. Please try again.");
+        }
+      } catch(err) {
+        console.error(err);
+        loader.classList.remove('active');
+        alert("A network error occurred.");
+      }
+    });
+  </script>
+</body>
+</html>

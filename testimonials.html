@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stories • Myzone Caribbean</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@200,400,500,600,700&f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      /* Palette - Platinum & Concrete */
+      --platinum: #EAEAEA;
+      --concrete: #D4D4D4;
+      --ink: #080808;
+      --myzone-red: #D92D20;
+      
+      /* Spacing & Type */
+      --font-display: 'Clash Display', sans-serif;
+      --font-body: 'Satoshi', sans-serif;
+    }
+
+    body {
+      background-color: var(--platinum);
+      color: var(--ink);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 { font-family: var(--font-display); }
+
+    /* --- Premium Background (Studio Spotlight) --- */
+    .studio-bg {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      z-index: -1; pointer-events: none;
+      background: radial-gradient(circle at 50% 0%, #FFFFFF 0%, #E6E6E6 100%);
+    }
+    
+    /* Subtle Grain Texture */
+    .noise-overlay {
+      position: fixed; inset: 0; pointer-events: none; z-index: -1; opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* --- Navigation --- */
+    .nav-glass {
+      background: rgba(234, 234, 234, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    /* --- The "Regional Identity Chip" --- */
+    .region-chip {
+      display: flex;
+      height: 24px;
+      border-radius: 4px;
+      overflow: hidden;
+      transform: skewX(-15deg);
+      border: 1px solid rgba(0,0,0,0.1);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .region-shard {
+      width: 12px;
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+    
+    .region-chip:hover .region-shard { width: 18px; }
+
+    /* Nation Gradients - STRICT ORDER: TT, GY, JA, BB */
+    .shard-tt { background: linear-gradient(135deg, #CE1126 40%, #FFFFFF 40%, #FFFFFF 45%, #000000 45%); }
+    .shard-gy { background: linear-gradient(135deg, #009E49 0%, #FCD116 50%, #CE1126 100%); }
+    .shard-ja { background: linear-gradient(135deg, #009B3A 0%, #FED100 50%, #000000 100%); }
+    .shard-bb { background: linear-gradient(135deg, #00267F 33%, #FFC726 33%, #FFC726 66%, #00267F 66%); }
+
+    /* --- Review Card Styling --- */
+    .review-card {
+      background: #F9F9F9;
+      border-radius: 16px;
+      padding: 2.5rem;
+      border: 1px solid rgba(255,255,255,0.8);
+      box-shadow: 
+        0 10px 30px -10px rgba(0,0,0,0.05),
+        inset 0 0 0 1px rgba(255,255,255,0.5);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .review-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1);
+      border-color: rgba(0,0,0,0.1);
+    }
+
+    /* --- Typography Scale --- */
+    .display-huge { 
+      font-size: clamp(3.5rem, 8vw, 7.5rem); 
+      line-height: 0.9; 
+      font-weight: 700; 
+      letter-spacing: -0.04em; 
+      color: var(--ink); 
+    }
+    .display-large { 
+      font-size: clamp(2.5rem, 5vw, 4rem); 
+      line-height: 0.95; 
+      font-weight: 600; 
+      letter-spacing: -0.03em; 
+    }
+
+    /* --- Buttons --- */
+    .btn-primary {
+      background: var(--ink);
+      color: white;
+      padding: 1.25rem 2.5rem;
+      border-radius: 6px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.8rem;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary:hover { 
+      background: #222;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    }
+
+  </style>
+</head>
+<body class="selection:bg-red-500 selection:text-white">
+
+  <div class="studio-bg"></div>
+  <div class="noise-overlay"></div>
+
+  <nav class="fixed top-0 w-full z-50 nav-glass" id="navbar">
+    <div class="max-w-[1500px] mx-auto px-6 h-24 flex items-center justify-between">
+      
+      <div class="flex items-center gap-4">
+        <a href="index.html" class="flex items-center group">
+          <img src="assets/logo.png" alt="Myzone Logo" class="h-10 md:h-12 w-auto object-contain">
+        </a>
+
+        <div class="h-8 w-[1px] bg-gray-300 mx-1"></div>
+
+        <div class="flex items-center gap-2 group cursor-default">
+          <div class="region-chip">
+            <div class="region-shard shard-tt" title="Trinidad & Tobago"></div>
+            <div class="region-shard shard-gy" title="Guyana"></div>
+            <div class="region-shard shard-ja" title="Jamaica"></div>
+            <div class="region-shard shard-bb" title="Barbados"></div>
+          </div>
+          <span class="text-xs font-bold uppercase tracking-widest text-gray-500 group-hover:text-black transition-colors hidden sm:block">Caribbean</span>
+        </div>
+      </div>
+
+      <div class="hidden md:flex items-center gap-10 text-sm font-bold uppercase tracking-widest text-gray-500">
+        <a href="plans.html" class="hover:text-black transition-colors">Devices</a>
+        <a href="about.html" class="hover:text-black transition-colors">Tech</a>
+        <a href="testimonials.html" class="hover:text-black transition-colors">Stories</a>
+        <a href="contact.html" class="hover:text-black transition-colors">Contact</a>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <a href="login.html" class="hidden md:block text-xs font-bold uppercase tracking-widest text-gray-500 hover:text-black transition-colors">Login</a>
+        
+        <a href="cart.html" class="relative group">
+          <i data-lucide="shopping-cart" class="w-5 h-5 text-black"></i> 
+          <span class="absolute -top-1.5 -right-1.5 w-3 h-3 bg-[#D92D20] rounded-full border border-white flex items-center justify-center text-[8px] font-bold text-white">2</span>
+        </a>
+
+        <a href="plans.html" class="btn-primary !px-6 !py-3">
+          Shop
+        </a>
+        <button id="mobile-menu-btn" class="md:hidden text-black scale-125"><i data-lucide="menu"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="pt-32 pb-24 px-6">
+    
+    <section class="max-w-[1500px] mx-auto mb-24 text-center">
+      <div class="flex flex-col items-center">
+        <div class="flex items-center gap-3 mb-8 fade-in">
+           <div class="w-2 h-2 rounded-full bg-[#D92D20] animate-pulse"></div>
+           <span class="text-xs font-bold uppercase tracking-[0.2em] text-gray-500">Field Reports</span>
+        </div>
+        
+        <h1 class="display-huge mb-8 leading-[0.85] tracking-tighter fade-in">
+          RESULTS, NOT<br>
+          <span class="text-gray-400">PROMISES.</span>
+        </h1>
+        
+        <p class="text-xl text-gray-600 font-medium max-w-lg leading-relaxed fade-in">
+          Join 50,000+ athletes across the Caribbean training with precision. Real data from real users.
+        </p>
+      </div>
+    </section>
+
+    <section class="max-w-[1500px] mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        
+        <div class="review-card fade-in">
+          <div class="mb-8">
+            <div class="flex gap-1 text-[#D92D20] mb-6">
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+            </div>
+            <p class="text-lg font-medium leading-relaxed text-black">
+              "The haptic feedback is a game changer. I don't look at my watch anymore; I just feel the vibration and know to push harder."
+            </p>
+          </div>
+          <div class="flex items-center gap-4 border-t border-gray-200 pt-6">
+            <div class="w-10 h-10 rounded-full bg-gray-200 overflow-hidden">
+              <img src="https://ui-avatars.com/api/?name=Sarah+J&background=000&color=fff" class="w-full h-full object-cover">
+            </div>
+            <div>
+              <div class="font-bold text-sm text-black">Sarah Jenkins</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-gray-400">Marathon Runner</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-card fade-in">
+          <div class="mb-8">
+            <div class="flex gap-1 text-[#D92D20] mb-6">
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+            </div>
+            <p class="text-lg font-medium leading-relaxed text-black">
+              "Finally, a tracker that understands recovery. It told me to take a rest day before I even knew I needed one. The data doesn't lie."
+            </p>
+          </div>
+          <div class="flex items-center gap-4 border-t border-gray-200 pt-6">
+            <div class="w-10 h-10 rounded-full bg-gray-200 overflow-hidden">
+              <img src="https://ui-avatars.com/api/?name=Mike+R&background=000&color=fff" class="w-full h-full object-cover">
+            </div>
+            <div>
+              <div class="font-bold text-sm text-black">Mike Ross</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-gray-400">Crossfit Athlete</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-card fade-in">
+          <div class="mb-8">
+            <div class="flex gap-1 text-[#D92D20] mb-6">
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+            </div>
+            <p class="text-lg font-medium leading-relaxed text-black">
+              "Simple. Accurate. No monthly subscription for the hardware features. Exactly what I wanted for my training blocks."
+            </p>
+          </div>
+          <div class="flex items-center gap-4 border-t border-gray-200 pt-6">
+            <div class="w-10 h-10 rounded-full bg-gray-200 overflow-hidden">
+              <img src="https://ui-avatars.com/api/?name=David+L&background=000&color=fff" class="w-full h-full object-cover">
+            </div>
+            <div>
+              <div class="font-bold text-sm text-black">David Liu</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-gray-400">Cyclist</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-card fade-in">
+          <div class="mb-8">
+            <div class="flex gap-1 text-[#D92D20] mb-6">
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+              <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+            </div>
+            <p class="text-lg font-medium leading-relaxed text-black">
+              "I manage a gym and we switched all our clients to Myzone. The retention rate has doubled because people can actually see their progress."
+            </p>
+          </div>
+          <div class="flex items-center gap-4 border-t border-gray-200 pt-6">
+            <div class="w-10 h-10 rounded-full bg-gray-200 overflow-hidden">
+              <img src="https://ui-avatars.com/api/?name=Elena+R&background=000&color=fff" class="w-full h-full object-cover">
+            </div>
+            <div>
+              <div class="font-bold text-sm text-black">Elena Rodriguez</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-gray-400">Gym Owner</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-card bg-black text-white border-none fade-in col-span-1 md:col-span-2 lg:col-span-2 flex flex-row items-center justify-between">
+           <div class="max-w-md">
+             <h3 class="text-3xl font-bold mb-4">Join the ranks.</h3>
+             <p class="text-gray-400 mb-8">
+               Your effort deserves to be measured accurately. Stop guessing and start training with clinical precision.
+             </p>
+             <a href="plans.html" class="inline-block bg-white text-black px-8 py-3 rounded text-xs font-bold uppercase hover:bg-gray-200 transition">
+               Get Yours
+             </a>
+           </div>
+           <div class="hidden md:block">
+             <i data-lucide="trending-up" class="w-32 h-32 text-[#D92D20] opacity-20"></i>
+           </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-gray-200 pt-20 pb-12">
+    <div class="max-w-[1500px] mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12 mb-20">
+      
+      <div class="col-span-1 md:col-span-2">
+         <img src="assets/logo.png" alt="Logo" class="h-10 mb-6 object-contain">
+         <p class="text-gray-500 max-w-sm font-medium">
+           The only heart rate monitor that rewards effort over ability. Proudly distributed in the Caribbean.
+         </p>
+      </div>
+
+      <div>
+        <span class="text-black font-bold block mb-6 uppercase tracking-widest text-xs">Product</span>
+        <ul class="space-y-4 text-sm text-gray-500 font-medium">
+          <li><a href="plans.html" class="hover:text-black transition">MZ-Switch</a></li>
+          <li><a href="plans.html" class="hover:text-black transition">MZ-3</a></li>
+          <li><a href="plans.html" class="hover:text-black transition">Accessories</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <span class="text-black font-bold block mb-6 uppercase tracking-widest text-xs">Support</span>
+        <ul class="space-y-4 text-sm text-gray-500 font-medium">
+          <li><a href="contact.html" class="hover:text-black transition">Contact Us</a></li>
+          <li><a href="#" class="hover:text-black transition">Shipping to Islands</a></li>
+          <li><a href="#" class="hover:text-black transition">Returns</a></li>
+        </ul>
+      </div>
+
+    </div>
+    <div class="max-w-[1500px] mx-auto px-6 border-t border-gray-100 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-gray-400 font-medium uppercase tracking-wide">
+      <p>&copy; 2025 Myzone Caribbean.</p>
+      <div class="flex gap-6 mt-4 md:mt-0">
+        <a href="#" class="hover:text-black">Privacy</a>
+        <a href="#" class="hover:text-black">Terms</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    // 1. Initialize Lenis (Smooth Scroll)
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: 'vertical',
+      gestureDirection: 'vertical',
+      smoothWheel: true,
+    });
+
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    // 2. Register GSAP Plugins
+    gsap.registerPlugin(ScrollTrigger);
+
+    // 3. Staggered Fade In for Reviews
+    gsap.utils.toArray('.fade-in').forEach((el, i) => {
+      gsap.fromTo(el, 
+        { y: 40, opacity: 0 },
+        { y: 0, opacity: 1, duration: 1.2, delay: i * 0.1, ease: "power4.out" }
+      );
+    });
+
+    // Mobile Menu Placeholder
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    menuBtn.addEventListener('click', () => {
+      window.location.href = 'plans.html'; 
+    });
+  </script>
+
+<link rel="stylesheet" href="css/chat.css">
+<div id="gdf-chat-container"></div>
+<script src="js/chat.js"></script>
+
+</body>
+</html>
